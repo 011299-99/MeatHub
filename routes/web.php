@@ -10,6 +10,7 @@ use App\Http\Controllers\GeneradorController;
 use App\Http\Controllers\AssetController;
 use App\Http\Controllers\CorreoController;
 use App\Http\Controllers\VentaController;
+use App\Http\Controllers\PedidoAppController;
 
 use App\Models\Categoria;
 
@@ -90,3 +91,8 @@ Route::resource('productos', ProductoController::class);
 Route::resource('categorias', CategoriaController::class);
 Route::resource('asset', AssetController::class);
 Route::resource('ventas', VentaController::class)->only(['index', 'create', 'store', 'show']);
+Route::resource('pedidos-app', PedidoAppController::class)
+    ->only(['index', 'show'])
+    ->parameters(['pedidos-app' => 'pedidoApp']);
+Route::patch('/pedidos-app/{pedidoApp}/estado', [PedidoAppController::class, 'actualizarEstado'])
+    ->name('pedidos-app.estado');

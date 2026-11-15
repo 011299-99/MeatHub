@@ -139,6 +139,11 @@ return [
             'icon' => 'fas fa-fw fa-cash-register',
         ],
         [
+            'text' => 'Pedidos app',
+            'url' => 'pedidos-app',
+            'icon' => 'fas fa-fw fa-mobile-alt',
+        ],
+        [
             'text' => 'Inventario',
             'url' => 'productos',
             'icon' => 'fas fa-fw fa-box-open',
