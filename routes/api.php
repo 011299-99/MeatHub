@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -7,33 +8,35 @@ use App\Http\Controllers\Api\AppPedidoController;
 use App\Http\Controllers\Api\AppAuthController;
 use App\Http\Controllers\Api\AppPagoController;
 use App\Http\Controllers\Api\AppMercadoPagoWebhookController;
+use App\Http\Controllers\Api\AppRecuperacionInvitadoController;
+use App\Http\Controllers\Api\AppRecuperacionClienteController;
+
+
+// ========================================
+// RECUPERACION DE CONTRASEÑA
+// ========================================
+
+Route::post(
+    '/recuperar-contrasena/solicitar',
+    [
+        AppRecuperacionClienteController::class,
+        'solicitarCodigo'
+    ]
+)->middleware('throttle:5,1');
+
+Route::post(
+    '/recuperar-contrasena/restablecer',
+    [
+        AppRecuperacionClienteController::class,
+        'restablecer'
+    ]
+)->middleware('throttle:8,1');
 
 // ========================================
 // API - CARNICERIA 7 HERMANOS
 // ========================================
 
 Route::prefix('app')->group(function () {
-
-
-    // ========================================
-    // CONSULTAR ESTADO DE PAGO
-    // ========================================
-
-    // Cliente registrado: requiere su sesión.
-    Route::get(
-        'pagos/cliente/{id}/estado',
-        [AppPagoController::class, 'estadoCliente']
-    )->middleware([
-        'auth:sanctum',
-        'throttle:30,1',
-    ]);
-
-    // Invitado: requiere folio y token privado.
-    Route::post(
-        'pagos/invitado/estado',
-        [AppPagoController::class, 'estadoInvitado']
-    )->middleware('throttle:15,1');
-
 
     // ====================================
     // CATALOGO
@@ -65,22 +68,23 @@ Route::prefix('app')->group(function () {
             [AppAuthController::class, 'login']
         )->middleware('throttle:5,1');
 
-        Route::middleware('auth:sanctum')->group(function () {
+        Route::middleware('auth:sanctum')
+            ->group(function () {
 
-            Route::get(
-                '/perfil',
-                [AppAuthController::class, 'perfil']
-            );
+                Route::get(
+                    '/perfil',
+                    [AppAuthController::class, 'perfil']
+                );
 
-            Route::post(
-                '/logout',
-                [AppAuthController::class, 'logout']
-            );
-        });
+                Route::post(
+                    '/logout',
+                    [AppAuthController::class, 'logout']
+                );
+            });
     });
 
     // ====================================
-    // PEDIDOS
+    // PEDIDOS DE INVITADOS Y REGISTRADOS
     // ====================================
 
     Route::post(
@@ -96,6 +100,64 @@ Route::prefix('app')->group(function () {
         'throttle:10,1'
     ]);
 
+    // ====================================
+    // MIS PEDIDOS - CLIENTES REGISTRADOS
+    // ====================================
+
+    Route::get(
+        '/pedidos/mis-pedidos',
+        [AppPedidoController::class, 'misPedidos']
+    )->middleware([
+        'auth:sanctum',
+        'throttle:30,1'
+    ]);
+
+    Route::get(
+        '/pedidos/mis-pedidos/{id}',
+        [AppPedidoController::class, 'detalleCliente']
+    )
+        ->whereNumber('id')
+        ->middleware([
+            'auth:sanctum',
+            'throttle:30,1'
+        ]);
+
+    // ====================================
+    // SEGUIMIENTO SEGURO DE INVITADOS
+    // ====================================
+
+    Route::post(
+        '/pedidos/invitado/seguimiento',
+        [AppPedidoController::class, 'detalleInvitado']
+    )->middleware('throttle:10,1');
+
+    // ====================================
+    // RECUPERAR ACCESO POR CORREO
+    // ====================================
+
+    Route::post(
+        '/pedidos/invitado/correo/solicitar',
+        [
+            AppRecuperacionInvitadoController::class,
+            'solicitarCodigo'
+        ]
+    )->middleware('throttle:3,1');
+
+    Route::post(
+        '/pedidos/invitado/correo/verificar',
+        [
+            AppRecuperacionInvitadoController::class,
+            'verificarCodigo'
+        ]
+    )->middleware('throttle:10,1');
+
+    // ====================================
+    // CONSULTA PUBLICA POR FOLIO
+    // ====================================
+
+    // Debe estar después de las rutas
+    // anteriores para evitar conflictos.
+
     Route::get(
         '/pedidos/{folio}',
         [AppPedidoController::class, 'consultar']
@@ -107,7 +169,8 @@ Route::prefix('app')->group(function () {
 
     Route::prefix('pagos')->group(function () {
 
-        // Iniciar anticipo de cliente registrado
+        // Iniciar pago de cliente registrado
+
         Route::post(
             '/cliente/{id}/iniciar',
             [AppPagoController::class, 'iniciarCliente']
@@ -118,27 +181,40 @@ Route::prefix('app')->group(function () {
                 'throttle:5,1'
             ]);
 
-        // Iniciar anticipo de invitado
+        // Iniciar pago de invitado
+
         Route::post(
             '/invitado/iniciar',
             [AppPagoController::class, 'iniciarInvitado']
         )->middleware('throttle:5,1');
 
-        // ====================================
-        // WEBHOOK DE MERCADO PAGO
-        // ====================================
+        // Estado de pago registrado
 
-        // No requiere inicio de sesión porque
-        // Mercado Pago envía las notificaciones.
-        //
-        // El controlador comprueba la firma
-        // secreta antes de procesar el pago.
+        Route::get(
+            '/cliente/{id}/estado',
+            [AppPagoController::class, 'estadoCliente']
+        )
+            ->whereNumber('id')
+            ->middleware([
+                'auth:sanctum',
+                'throttle:30,1'
+            ]);
+
+        // Estado de pago invitado
+
+        Route::post(
+            '/invitado/estado',
+            [AppPagoController::class, 'estadoInvitado']
+        )->middleware('throttle:15,1');
+
+        // Webhook de Mercado Pago
 
         Route::post(
             '/webhook',
-            [AppMercadoPagoWebhookController::class, 'recibir']
+            [
+                AppMercadoPagoWebhookController::class,
+                'recibir'
+            ]
         );
-
     });
-
 });

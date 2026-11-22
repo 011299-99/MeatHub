@@ -52,6 +52,15 @@
                             {{ now()->format('d/m/Y') }}
                         </div>
 
+                        <button type="button"
+                                id="btnGenerarPdfTablero"
+                                class="btn btn-7h-pdf"
+                                title="Descargar reporte PDF del tablero"
+                                disabled>
+                            <i class="fas fa-file-pdf mr-1"></i>
+                            <span id="textoBtnPdf">Generar PDF</span>
+                        </button>
+
                         <a href="{{ route('ventas.create') }}" class="btn btn-7h">
                             <i class="fas fa-cash-register mr-1"></i>
                             Nueva venta
@@ -340,6 +349,33 @@
         color: #fff;
     }
 
+    /* Botón para descargar las gráficas del tablero en PDF */
+    .btn-7h-pdf {
+        height: 48px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 1.15rem;
+        background: rgba(255, 255, 255, .15);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, .4);
+        border-radius: 10px;
+        font-weight: 800;
+        white-space: nowrap;
+        transition: .18s ease;
+    }
+
+    .btn-7h-pdf:hover:not(:disabled) {
+        background: rgba(255, 255, 255, .26);
+        color: #fff;
+        border-color: rgba(255, 255, 255, .75);
+    }
+
+    .btn-7h-pdf:disabled {
+        opacity: .65;
+        cursor: not-allowed;
+    }
+
     .metric-card {
         min-height: 128px;
         border-radius: 12px;
@@ -509,6 +545,7 @@
         }
 
         .hero-actions .btn-7h,
+        .hero-actions .btn-7h-pdf,
         .hero-date {
             width: 100%;
         }
@@ -527,8 +564,24 @@
 @endsection
 
 @section('js')
+<!-- jsPDF: se intenta cargar desde dos proveedores. Si falla, se ofrece imprimir a PDF. -->
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+<script>
+    // Segundo proveedor, por si el primero está bloqueado.
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+        const respaldo = document.createElement('script');
+        respaldo.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js';
+        respaldo.async = true;
+        document.head.appendChild(respaldo);
+    }
+</script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
+
+        const botonPdf = document.getElementById('btnGenerarPdfTablero');
+        const textoBotonPdf = document.getElementById('textoBtnPdf');
+        const graficasTablero = {};
+        let graficasListas = false;
 
         function iniciarGraficas() {
             if (typeof Chart === 'undefined') {
@@ -571,7 +624,7 @@
             const canvasStockBajo = document.getElementById('graficaStockBajo');
 
             if (canvasVentasMes) {
-                new Chart(canvasVentasMes, {
+                graficasTablero.ventas = new Chart(canvasVentasMes, {
                     type: 'line',
                     data: {
                         labels: ventasMesLabels,
@@ -625,7 +678,7 @@
             }
 
             if (canvasProductosVendidos) {
-                new Chart(canvasProductosVendidos, {
+                graficasTablero.vendidos = new Chart(canvasProductosVendidos, {
                     type: 'doughnut',
                     data: {
                         labels: productosVendidosLabels,
@@ -667,7 +720,7 @@
             }
 
             if (canvasStockBajo) {
-                new Chart(canvasStockBajo, {
+                graficasTablero.stock = new Chart(canvasStockBajo, {
                     type: 'bar',
                     data: {
                         labels: stockBajoLabels,
@@ -703,6 +756,293 @@
                     }
                 });
             }
+
+            graficasListas = Boolean(
+                graficasTablero.ventas &&
+                graficasTablero.vendidos &&
+                graficasTablero.stock
+            );
+            if (botonPdf) {
+                botonPdf.disabled = !graficasListas;
+            }
+        }
+
+        // ========================================
+        // GENERAR PDF CON LAS TRES GRAFICAS
+        // ========================================
+        // ========================================
+        // PLAN B SIN LIBRERÍAS: GUARDAR COMO PDF
+        // ========================================
+        // Usa el motor de impresión del navegador cuando jsPDF
+        // esté bloqueado o no se pueda descargar. No necesita
+        // crear rutas en Laravel ni instalar paquetes.
+        function imprimirReportePdf() {
+            const secciones = [
+                {titulo: 'Ventas por mes - Año {{ $anioActual }}', id: 'graficaVentasMes'},
+                {titulo: 'Productos más vendidos - Top 5', id: 'graficaProductosVendidos'},
+                {titulo: 'Productos con stock bajo', id: 'graficaStockBajo'}
+            ];
+            const escapar = (valor) => String(valor).replace(/[&<>"']/g, (caracter) => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+            }[caracter]));
+            const dinero = (valor) => '$' + Number(valor || 0).toLocaleString(
+                'es-MX', {minimumFractionDigits: 2, maximumFractionDigits: 2}
+            );
+
+            // La ventana se abre dentro del clic: evita el bloqueo
+            // por ventanas emergentes que afecta a operaciones async.
+            const ventana = window.open('', '_blank');
+            if (!ventana) {
+                alert('Permite las ventanas emergentes de esta página para generar el reporte.');
+                return;
+            }
+
+            const resumen = [
+                ['Ventas registradas', @json($totalVentas)],
+                ['Importe vendido', dinero(@json($importeVentas))],
+                ['Productos', @json($totalProductos)],
+                ['Stock bajo', @json($totalStockBajo)]
+            ];
+
+            let paginas = '';
+            secciones.forEach((seccion, indice) => {
+                const original = document.getElementById(seccion.id);
+                if (!original || !original.width || !original.height) {
+                    throw new Error('No se encontró la gráfica ' + seccion.id);
+                }
+
+                const grafica = [graficasTablero.ventas, graficasTablero.vendidos, graficasTablero.stock][indice];
+                if (grafica) {
+                    grafica.stop();
+                    grafica.update(0);
+                }
+
+                const copia = document.createElement('canvas');
+                copia.width = original.width;
+                copia.height = original.height;
+                const ctx = copia.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, copia.width, copia.height);
+                ctx.drawImage(original, 0, 0);
+                const imagen = copia.toDataURL('image/png');
+
+                let tarjetas = '';
+                if (indice === 0) {
+                    tarjetas = '<div class="indicadores">' + resumen.map(([nombre, valor]) =>
+                        '<div class="indicador"><small>' + escapar(nombre) + '</small><strong>' + escapar(valor) + '</strong></div>'
+                    ).join('') + '</div>';
+                }
+
+                paginas += '<section class="pagina">' +
+                    '<header><div><strong>Carnicería 7 Hermanos</strong><small>Reporte de gráficas del tablero general</small></div>' +
+                    '<span>' + escapar(new Date().toLocaleString('es-MX')) + '</span></header>' +
+                    tarjetas +
+                    '<h2>' + escapar(seccion.titulo) + '</h2>' +
+                    '<div class="contenido-grafica"><img alt="' + escapar(seccion.titulo) + '" src="' + imagen + '"></div>' +
+                    '<footer>Datos del tablero administrativo <span>Página ' + (indice + 1) + ' de ' + secciones.length + '</span></footer>' +
+                    '</section>';
+            });
+
+            ventana.document.open();
+            ventana.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<title>Reporte - Carnicería 7 Hermanos</title><style>
+@page { size: A4 landscape; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #f5f0eb; font-family: Arial, sans-serif; color: #211815; }
+.pagina { width: 297mm; height: 210mm; padding: 13mm 15mm; background: white; page-break-after: always; break-after: page; display: flex; flex-direction: column; overflow: hidden; }
+.pagina:last-child { page-break-after: auto; break-after: auto; }
+header { flex: 0 0 auto; display:flex; justify-content:space-between; align-items:center; background:#7a0b0b; color:white; padding: 9mm 10mm; margin: -13mm -15mm 7mm; }
+header strong { display:block; font-size:17pt; } header small { display:block; font-size:9pt; margin-top:2mm; } header span {font-size:9pt; }
+h2 { font-size:15pt; margin: 5mm 0; }
+.indicadores { display:flex; gap:3mm; }
+.indicador { flex:1; border-radius:3mm; background:#f8f1e8; padding:4mm; }
+.indicador small { display:block; color:#6c625b; font-size:9pt; }
+.indicador strong { display:block; font-size:15pt; padding-top:2mm; }
+.contenido-grafica { flex: 1; min-height: 0; display:flex; justify-content:center; align-items:center; }
+.contenido-grafica img { display:block; max-width:100%; max-height:100%; object-fit:contain; }
+footer { flex: 0 0 auto; border-top:1px solid #ddd; margin-top:5mm; padding-top:3mm; font-size:8pt; color:#756e6b; display:flex; justify-content:space-between; }
+@media screen { body { padding: 14px; } .pagina { margin:0 auto 18px; box-shadow:0 5px 20px #0002; } }
+@media print { body { background:#fff; } }
+</style></head><body>${paginas}<script>
+window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 350); });
+<\/script></body></html>`);
+            ventana.document.close();
+        }
+
+        function descargarReportePdf() {
+            if (!graficasListas) {
+                alert('Las gráficas todavía no están listas. Actualiza la página y vuelve a intentar.');
+                return;
+            }
+            // La exportación sigue funcionando incluso sin conexión
+            // a los servidores externos de jsPDF.
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+                try {
+                    imprimirReportePdf();
+                } catch (error) {
+                    console.error('No se pudo preparar la impresión del tablero:', error);
+                    alert('No se pudo preparar el reporte. Revisa la consola del navegador (F12).');
+                }
+                return;
+            }
+
+            if (botonPdf) botonPdf.disabled = true;
+            if (textoBotonPdf) textoBotonPdf.textContent = 'Generando...';
+
+            try {
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({
+                    orientation: 'landscape',
+                    unit: 'mm',
+                    format: 'a4',
+                    compress: true
+                });
+
+                const anchoPagina = pdf.internal.pageSize.getWidth();
+                const altoPagina = pdf.internal.pageSize.getHeight();
+                const margen = 14;
+                const fecha = new Date();
+                const fechaTexto = fecha.toLocaleString('es-MX');
+                const formatoImporte = (valor) => '$' + Number(valor || 0).toLocaleString(
+                    'es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+                );
+
+                const resumen = [
+                    ['Ventas registradas', @json($totalVentas)],
+                    ['Importe vendido', formatoImporte(@json($importeVentas))],
+                    ['Productos', @json($totalProductos)],
+                    ['Stock bajo', @json($totalStockBajo)]
+                ];
+
+                const secciones = [
+                    { titulo: 'Ventas por mes - Año {{ $anioActual }}', id: 'graficaVentasMes', grafica: graficasTablero.ventas },
+                    { titulo: 'Productos más vendidos - Top 5', id: 'graficaProductosVendidos', grafica: graficasTablero.vendidos },
+                    { titulo: 'Productos con stock bajo', id: 'graficaStockBajo', grafica: graficasTablero.stock }
+                ];
+
+                function ponerCabecera(numeroPagina) {
+                    pdf.setFillColor(122, 11, 11);
+                    pdf.rect(0, 0, anchoPagina, 29, 'F');
+                    pdf.setFont('helvetica', 'bold');
+                    pdf.setFontSize(17);
+                    pdf.setTextColor(255, 255, 255);
+                    pdf.text('Carnicería 7 Hermanos', margen, 13);
+                    pdf.setFont('helvetica', 'normal');
+                    pdf.setFontSize(9);
+                    pdf.text('Tablero general - Reporte de gráficas', margen, 21);
+                    pdf.text(fechaTexto, anchoPagina - margen, 13, { align: 'right' });
+
+                    pdf.setDrawColor(218, 218, 218);
+                    pdf.line(margen, altoPagina - 14, anchoPagina - margen, altoPagina - 14);
+                    pdf.setTextColor(115, 110, 107);
+                    pdf.setFontSize(9);
+                    pdf.text('Datos del tablero administrativo', margen, altoPagina - 8);
+                    pdf.text(
+                        'Página ' + numeroPagina + ' de ' + secciones.length,
+                        anchoPagina - margen,
+                        altoPagina - 8,
+                        { align: 'right' }
+                    );
+                }
+
+                function agregarImagenDeGrafica(canvasId, grafica, inicioY, espacioAlto) {
+                    const canvasOriginal = document.getElementById(canvasId);
+                    if (!canvasOriginal || !canvasOriginal.width || !canvasOriginal.height) {
+                        throw new Error('No se encontró el contenido de ' + canvasId);
+                    }
+
+                    // Detener animaciones antes de capturar los datos renderizados.
+                    if (grafica) {
+                        grafica.stop();
+                        grafica.update(0); // Compatible con Chart.js 2.9.4 del tablero.
+                    }
+
+                    // Poner un fondo blanco sin modificar el canvas visible.
+                    const copia = document.createElement('canvas');
+                    copia.width = canvasOriginal.width;
+                    copia.height = canvasOriginal.height;
+                    const contexto = copia.getContext('2d');
+                    contexto.fillStyle = '#ffffff';
+                    contexto.fillRect(0, 0, copia.width, copia.height);
+                    contexto.drawImage(canvasOriginal, 0, 0);
+
+                    const anchoDisponible = anchoPagina - margen * 2 - 8;
+                    const proporcion = Math.min(
+                        anchoDisponible / copia.width,
+                        espacioAlto / copia.height
+                    );
+                    const anchoGrafica = copia.width * proporcion;
+                    const altoGrafica = copia.height * proporcion;
+                    const x = (anchoPagina - anchoGrafica) / 2;
+
+                    pdf.addImage(
+                        copia.toDataURL('image/png'),
+                        'PNG', x, inicioY, anchoGrafica, altoGrafica
+                    );
+                }
+
+                secciones.forEach((seccion, indice) => {
+                    if (indice > 0) pdf.addPage();
+                    ponerCabecera(indice + 1);
+
+                    let inicioGrafica = 55;
+                    let altoGrafica = 125;
+
+                    if (indice === 0) {
+                        // Los indicadores del tablero aparecen en la primera página.
+                        const separacion = 3;
+                        const anchoTarjeta = (
+                            anchoPagina - margen * 2 - separacion * 3
+                        ) / 4;
+
+                        resumen.forEach((item, numero) => {
+                            const x = margen + numero * (anchoTarjeta + separacion);
+                            pdf.setFillColor(248, 241, 232);
+                            pdf.roundedRect(x, 36, anchoTarjeta, 22, 2, 2, 'F');
+                            pdf.setTextColor(105, 95, 88);
+                            pdf.setFont('helvetica', 'normal');
+                            pdf.setFontSize(9);
+                            pdf.text(String(item[0]), x + 4, 43);
+                            pdf.setFont('helvetica', 'bold');
+                            pdf.setFontSize(14);
+                            pdf.setTextColor(33, 24, 21);
+                            pdf.text(String(item[1]), x + 4, 53);
+                        });
+                        inicioGrafica = 79;
+                        altoGrafica = 101;
+                    }
+
+                    pdf.setTextColor(33, 24, 21);
+                    pdf.setFont('helvetica', 'bold');
+                    pdf.setFontSize(14);
+                    pdf.text(seccion.titulo, margen, indice === 0 ? 70 : 45);
+
+                    agregarImagenDeGrafica(
+                        seccion.id,
+                        seccion.grafica,
+                        inicioGrafica,
+                        altoGrafica
+                    );
+                });
+
+                const nombreFecha = [
+                    fecha.getFullYear(),
+                    String(fecha.getMonth() + 1).padStart(2, '0'),
+                    String(fecha.getDate()).padStart(2, '0')
+                ].join('-');
+
+                pdf.save('Reporte_Tablero_7H_' + nombreFecha + '.pdf');
+            } catch (error) {
+                console.error('No se pudo generar el PDF del tablero:', error);
+                alert('No se pudo generar el PDF. Revisa la consola del navegador (F12).');
+            } finally {
+                if (botonPdf) botonPdf.disabled = !graficasListas;
+                if (textoBotonPdf) textoBotonPdf.textContent = 'Generar PDF';
+            }
+        }
+
+        if (botonPdf) {
+            botonPdf.addEventListener('click', descargarReportePdf);
         }
 
         if (typeof Chart === 'undefined') {

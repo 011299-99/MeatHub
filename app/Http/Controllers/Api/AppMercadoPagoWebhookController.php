@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\PedidoApp;
 use App\Services\MercadoPagoService;
+use App\Services\CorreoPedidoService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -137,8 +138,6 @@ class AppMercadoPagoWebhookController extends Controller
                 ]
             );
 
-            // Mercado Pago puede volver a intentar
-            // la notificación si hay un error.
             return response()->json([
                 'ok' => false,
                 'mensaje' =>
@@ -159,9 +158,6 @@ class AppMercadoPagoWebhookController extends Controller
         );
 
         // Solo confirmar pagos acreditados.
-        // No confirmar pagos pendientes,
-        // rechazados, cancelados o reembolsados.
-
         if (
             $estado !== 'processed' ||
             $detalleEstado !== 'accredited'
@@ -187,7 +183,6 @@ class AppMercadoPagoWebhookController extends Controller
         );
 
         $totalOrden = $orden['total_amount'] ?? null;
-
         $totalPagado = $orden['total_paid_amount'] ?? null;
 
         if (
@@ -272,9 +267,7 @@ class AppMercadoPagoWebhookController extends Controller
                         (float) $totalPagado * 100
                     );
 
-                    // No aceptar pagos por cantidades
-                    // diferentes al anticipo esperado.
-
+                    // Comprobar el anticipo del 30%.
                     if (
                         $anticipoCentavos <= 0 ||
                         $ordenCentavos !== $anticipoCentavos ||
@@ -305,9 +298,7 @@ class AppMercadoPagoWebhookController extends Controller
                         return 'ya_procesado';
                     }
 
-                    // No confirmar pedidos cancelados
-                    // ni pedidos con otro estado.
-
+                    // No confirmar pedidos cancelados.
                     if (
                         $pedido->estado_pedido !==
                         PedidoApp::ESTADO_PENDIENTE_PAGO
@@ -320,17 +311,14 @@ class AppMercadoPagoWebhookController extends Controller
                     // REGISTRAR ANTICIPO
                     // =================================
 
-                    $anticipoReal = (
-                        $anticipoCentavos / 100
-                    );
+                    $anticipoReal =
+                        $anticipoCentavos / 100;
 
                     $saldoCentavos =
-                        $totalCentavos -
-                        $anticipoCentavos;
+                        $totalCentavos - $anticipoCentavos;
 
-                    $saldoReal = (
-                        $saldoCentavos / 100
-                    );
+                    $saldoReal =
+                        $saldoCentavos / 100;
 
                     $pedido->update([
 
@@ -358,7 +346,6 @@ class AppMercadoPagoWebhookController extends Controller
                         'pago_verificado_en' =>
                             now(),
 
-                        // Pedido confirmado
                         'estado_pedido' =>
                             PedidoApp::ESTADO_RECIBIDO,
 
@@ -377,6 +364,63 @@ class AppMercadoPagoWebhookController extends Controller
                     'mensaje' =>
                         'El anticipo no coincide con el pedido.',
                 ], 422);
+            }
+
+            // ====================================
+            // ENVIAR CONFIRMACION POR CORREO
+            // ====================================
+
+            // El correo se registra DESPUES de
+            // confirmar la transaccion en MySQL.
+            //
+            // Si Mercado Pago repite el webhook,
+            // el servicio evita generar un segundo
+            // aviso del mismo tipo.
+
+            if (in_array(
+                $resultado,
+                ['confirmado', 'ya_procesado'],
+                true
+            )) {
+
+                try {
+
+                    $pedidoConfirmado = PedidoApp::query()
+                        ->where(
+                            'pago_externo_id',
+                            $ordenId
+                        )
+                        ->where('folio', $folio)
+                        ->first();
+
+                    if (
+                        $pedidoConfirmado &&
+                        $pedidoConfirmado->pago_verificado_en !== null &&
+                        (float) $pedidoConfirmado->anticipo_pagado > 0
+                    ) {
+
+                        app(
+                            CorreoPedidoService::class
+                        )->registrarYEnviar(
+                            (int) $pedidoConfirmado->id_pedido_app,
+                            'confirmacion'
+                        );
+                    }
+
+                } catch (\Throwable $errorCorreo) {
+
+                    // Un problema con el correo
+                    // no invalida un pago acreditado.
+
+                    Log::warning(
+                        'No se pudo registrar correo de compra confirmada',
+                        [
+                            'orden_id' => $ordenId,
+                            'error' =>
+                                get_class($errorCorreo),
+                        ]
+                    );
+                }
             }
 
             // ====================================
@@ -469,15 +513,11 @@ class AppMercadoPagoWebhookController extends Controller
             return false;
         }
 
-        // Mercado Pago requiere utilizar
-        // el ID alfanumérico en minúsculas
-        // para construir la firma.
-
-        $idFirma = strtolower($ordenId);
-
         // ====================================
         // CONSTRUIR MENSAJE DE VALIDACION
         // ====================================
+
+        $idFirma = strtolower($ordenId);
 
         $manifest =
             'id:' . $idFirma . ';' .
@@ -494,7 +534,6 @@ class AppMercadoPagoWebhookController extends Controller
             $secret
         );
 
-        // Comparación en tiempo constante.
         return hash_equals(
             $firmaCalculada,
             strtolower($firmaRecibida)

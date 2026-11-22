@@ -634,6 +634,26 @@ class AppPedidoController extends Controller
                 ]);
             }
 
+            // ====================================
+            // REGISTRAR AVISO DE CORREO SIN ENVIARLO
+            // ====================================
+
+            // Se guarda en la misma transaccion que el pedido.
+            // El envio por Gmail se realizara por separado
+            // mediante: php artisan pedidos:enviar-correos
+            // Esto evita que Android espere al servidor SMTP.
+
+            DB::table('avisos_correo_pedidos')->insertOrIgnore([
+                'id_pedido_app' => (int) $pedido->id_pedido_app,
+                'tipo' => $pagarAnticipo
+                    ? 'pendiente'
+                    : 'confirmacion',
+                'estado' => 'pendiente',
+                'intentos' => 0,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
             DB::commit();
 
             // ====================================
@@ -727,6 +747,242 @@ class AppPedidoController extends Controller
                     'No se pudo registrar el pedido.',
             ], 500);
         }
+    }
+
+    // ========================================
+    // HISTORIAL DEL CLIENTE REGISTRADO
+    // ========================================
+
+    public function misPedidos(Request $request): JsonResponse
+    {
+        $cliente = $this->clienteRegistradoAutorizado($request);
+
+        if (!$cliente) {
+            return response()->json([
+                'ok' => false,
+                'mensaje' => 'No tienes permiso para consultar estos pedidos.',
+            ], 403);
+        }
+
+        $datos = $request->validate([
+            'page' => 'sometimes|integer|min:1',
+            'por_pagina' => 'sometimes|integer|min:1|max:30',
+        ]);
+
+        $porPagina = (int) ($datos['por_pagina'] ?? 10);
+
+        // La identidad se obtiene de Sanctum, no del correo
+        // ni de un ID enviado por Android. Los pedidos de
+        // invitados no se mezclan aunque compartan correo.
+        $pagina = PedidoApp::query()
+            ->where('id_cliente_app', $cliente->id_cliente_app)
+            ->where('tipo_cliente', 'Registrado')
+            ->whereNull('fecha_borrado')
+            ->withCount('detalles')
+            ->orderByDesc('fecha_pedido')
+            ->orderByDesc('id_pedido_app')
+            ->paginate($porPagina);
+
+        $pedidos = $pagina->getCollection()
+            ->map(fn (PedidoApp $pedido) =>
+                $this->datosPedidoParaAndroid($pedido)
+            )
+            ->values()
+            ->all();
+
+        return response()->json([
+            'ok' => true,
+            'mensaje' => 'Historial consultado correctamente.',
+            'data' => [
+                'pedidos' => $pedidos,
+                'paginacion' => [
+                    'pagina_actual' => $pagina->currentPage(),
+                    'total_paginas' => $pagina->lastPage(),
+                    'por_pagina' => $pagina->perPage(),
+                    'total_registros' => $pagina->total(),
+                    'hay_mas' => $pagina->hasMorePages(),
+                ],
+            ],
+        ])->header('Cache-Control', 'private, no-store');
+    }
+
+    // ========================================
+    // DETALLE DEL PEDIDO DEL CLIENTE
+    // ========================================
+
+    public function detalleCliente(
+        Request $request,
+        int $id
+    ): JsonResponse {
+        $cliente = $this->clienteRegistradoAutorizado($request);
+
+        if (!$cliente) {
+            return response()->json([
+                'ok' => false,
+                'mensaje' => 'No tienes permiso para consultar este pedido.',
+            ], 403);
+        }
+
+        $pedido = PedidoApp::query()
+            ->where('id_pedido_app', $id)
+            ->where('id_cliente_app', $cliente->id_cliente_app)
+            ->where('tipo_cliente', 'Registrado')
+            ->whereNull('fecha_borrado')
+            ->with('detalles')
+            ->first();
+
+        if (!$pedido) {
+            return response()->json([
+                'ok' => false,
+                'mensaje' => 'Pedido no encontrado.',
+            ], 404);
+        }
+
+        $respuesta = $this->datosPedidoParaAndroid($pedido);
+
+        // Los datos del detalle son una fotografía del pedido
+        // original; no se calculan con precios actuales.
+        $respuesta['productos'] = $pedido->detalles
+            ->map(fn (DetallePedidoApp $detalle) => [
+                'id_producto' => (int) $detalle->id_producto,
+                'nombre_producto' => (string) ($detalle->nombre_producto ?? 'Producto'),
+                'cantidad_kg' => (float) $detalle->cantidad_kg,
+                'precio_unitario' => (float) $detalle->precio_unitario,
+                'subtotal' => (float) $detalle->subtotal,
+                'observaciones' => $detalle->observaciones,
+            ])
+            ->values()
+            ->all();
+
+        return response()->json([
+            'ok' => true,
+            'mensaje' => 'Detalle consultado correctamente.',
+            'data' => $respuesta,
+        ])->header('Cache-Control', 'private, no-store');
+    }
+
+    // ========================================
+    // CLIENTE ACTIVO CON TOKEN SANCTUM VALIDO
+    // ========================================
+
+    private function clienteRegistradoAutorizado(
+        Request $request
+    ): ?ClienteApp {
+        $cliente = $request->user();
+
+        if (
+            !($cliente instanceof ClienteApp) ||
+            !($cliente->currentAccessToken() instanceof PersonalAccessToken) ||
+            !$cliente->tokenCan('cliente') ||
+            $cliente->estado !== 'Activo' ||
+            $cliente->fecha_borrado !== null
+        ) {
+            return null;
+        }
+
+        return $cliente;
+    }
+
+    // ========================================
+    // CAMPOS PUBLICOS DEL HISTORIAL
+    // ========================================
+
+    private function datosPedidoParaAndroid(
+        PedidoApp $pedido
+    ): array {
+        // No devolver token_seguimiento, contraseñas ni
+        // identificadores internos de Mercado Pago.
+        $cantidadProductos = $pedido->relationLoaded('detalles')
+            ? $pedido->detalles->count()
+            : (int) ($pedido->detalles_count ?? 0);
+
+        return [
+            'id_pedido_app' => (int) $pedido->id_pedido_app,
+            'folio' => $pedido->folio,
+            'fecha_pedido' => $pedido->fecha_pedido
+                ? (string) $pedido->fecha_pedido
+                : null,
+            'fecha_entrega' => $pedido->fecha_entrega
+                ? (string) $pedido->fecha_entrega
+                : null,
+            'horario_entrega' => $pedido->horario_entrega,
+            'tipo_entrega' => $pedido->tipo_entrega,
+            'direccion_entrega' => $pedido->direccion_entrega,
+            'notas_cliente' => $pedido->notas_cliente,
+            'cantidad_productos' => $cantidadProductos,
+            'subtotal' => (float) $pedido->subtotal,
+            'porcentaje_anticipo' => (float) $pedido->porcentaje_anticipo,
+            'anticipo' => (float) $pedido->anticipo,
+            'anticipo_elegido' => (bool) $pedido->anticipo_elegido,
+            'anticipo_pagado' => (float) $pedido->anticipo_pagado,
+            'restante' => (float) $pedido->restante,
+            'saldo_pendiente' => (float) $pedido->saldo_pendiente,
+            'total' => (float) $pedido->total,
+            'estado_pago' => $pedido->estado_pago,
+            'estado_pedido' => $pedido->estado_pedido,
+            'pago_requerido' =>
+                (bool) $pedido->anticipo_elegido &&
+                $pedido->estado_pedido === PedidoApp::ESTADO_PENDIENTE_PAGO,
+            'pago_verificado_en' => $pedido->pago_verificado_en
+                ? (string) $pedido->pago_verificado_en
+                : null,
+            'fecha_actualizacion_estado' => $pedido->fecha_actualizacion_estado
+                ? (string) $pedido->fecha_actualizacion_estado
+                : null,
+        ];
+    }
+
+    // ========================================
+    // SEGUIMIENTO SEGURO DE INVITADOS
+    // ========================================
+
+    public function detalleInvitado(Request $request): JsonResponse
+    {
+        // El folio por si solo NO permite consultar el pedido.
+        // El invitado debe conocer el token privado de 64 caracteres.
+        $datos = $request->validate([
+            'folio' => 'required|string|max:40',
+            'token_seguimiento' => 'required|string|size:64',
+        ]);
+
+        $pedido = PedidoApp::query()
+            ->where('folio', $datos['folio'])
+            ->where('token_seguimiento', $datos['token_seguimiento'])
+            ->where('tipo_cliente', 'Invitado')
+            ->whereNull('fecha_borrado')
+            ->with('detalles')
+            ->first();
+
+        if (!$pedido) {
+            return response()->json([
+                'ok' => false,
+                'mensaje' => 'Pedido no encontrado o acceso incorrecto.',
+            ], 404);
+        }
+
+        // Reutilizar los mismos campos del historial de registrados,
+        // sin devolver el token privado, claves ni referencias de cobro.
+        $respuesta = $this->datosPedidoParaAndroid($pedido);
+
+        $respuesta['productos'] = $pedido->detalles
+            ->map(fn (DetallePedidoApp $detalle) => [
+                'id_producto' => (int) $detalle->id_producto,
+                'nombre_producto' => (string) ($detalle->nombre_producto ?? 'Producto'),
+                'cantidad_kg' => (float) $detalle->cantidad_kg,
+                'precio_unitario' => (float) $detalle->precio_unitario,
+                'subtotal' => (float) $detalle->subtotal,
+                'observaciones' => $detalle->observaciones,
+            ])
+            ->values()
+            ->all();
+
+        return response()->json([
+            'ok' => true,
+            'mensaje' => 'Seguimiento consultado correctamente.',
+            'data' => $respuesta,
+        ])
+            ->header('Cache-Control', 'private, no-store, max-age=0')
+            ->header('Pragma', 'no-cache');
     }
 
     // ========================================

@@ -7,6 +7,7 @@ use App\Models\ClienteApp;
 use App\Models\PedidoApp;
 use App\Services\MercadoPagoService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Laravel\Sanctum\PersonalAccessToken;
 
@@ -364,10 +365,55 @@ class AppPagoController extends Controller
     }
 
     // ========================================
-    // PREPARAR COBRO DEL ANTICIPO
+    // BLOQUEAR EL PEDIDO Y COMPROBAR LOS 30 MINUTOS
     // ========================================
 
     private function iniciarAnticipo(
+        PedidoApp $pedido,
+        MercadoPagoService $mercadoPago
+    ) {
+        try {
+            return DB::transaction(function () use ($pedido, $mercadoPago) {
+                // El comando de vencimiento y el webhook usan este bloqueo.
+                // Evita que se cree un checkout mientras se cancela el pedido.
+                $pedidoActual = PedidoApp::query()
+                    ->where('id_pedido_app', $pedido->id_pedido_app)
+                    ->lockForUpdate()
+                    ->first();
+
+                if (!$pedidoActual || $pedidoActual->fecha_borrado !== null) {
+                    return response()->json([
+                        'ok' => false,
+                        'mensaje' => 'Pedido no encontrado.',
+                    ], 404);
+                }
+
+                if (MercadoPagoService::plazoVencido($pedidoActual)) {
+                    return response()->json([
+                        'ok' => false,
+                        'mensaje' => 'El plazo de 30 minutos para pagar el anticipo venció.',
+                    ], 409);
+                }
+
+                return $this->iniciarAnticipoBloqueado($pedidoActual, $mercadoPago);
+            }, 1);
+        } catch (\Throwable $e) {
+            Log::error('No se pudo bloquear o iniciar el pago', [
+                'pedido_id' => $pedido->id_pedido_app,
+                'tipo_error' => get_class($e),
+            ]);
+            return response()->json([
+                'ok' => false,
+                'mensaje' => 'No se pudo preparar el pago. Intenta nuevamente.',
+            ], 503);
+        }
+    }
+
+    // ========================================
+    // PREPARAR COBRO DEL ANTICIPO (PEDIDO BLOQUEADO)
+    // ========================================
+
+    private function iniciarAnticipoBloqueado(
         PedidoApp $pedido,
         MercadoPagoService $mercadoPago
     ) {
