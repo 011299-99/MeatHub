@@ -769,4 +769,5 @@
         }
     }
 </style>
+<link rel="stylesheet" href="{{ asset('css/meatpoint-proveedores-v56.css') }}?v=56">
 @endsection

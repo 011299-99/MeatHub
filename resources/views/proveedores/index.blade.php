@@ -135,14 +135,14 @@
                             <th class="text-center">Estado</th>
                             <th>Registro</th>
                             <th>Baja</th>
-                            <th width="165" class="text-center">Acciones</th>
+                            <th class="text-center">Acciones</th>
                         </tr>
                     </thead>
 
                     <tbody>
                         @forelse($proveedores as $proveedor)
-                            <tr>
-                                <td>
+                            <tr class="pv-supplier-row">
+                                <td data-label="Proveedor">
                                     <div class="proveedor-info">
                                         <div class="proveedor-icon">
                                             <i class="fas fa-truck"></i>
@@ -156,14 +156,14 @@
                                     </div>
                                 </td>
 
-                                <td>
+                                <td data-label="Contacto">
                                     <div class="contacto-cell">
                                         <i class="fas fa-user"></i>
                                         <span>{{ $proveedor->nombre_contacto ?: 'Sin contacto' }}</span>
                                     </div>
                                 </td>
 
-                                <td>
+                                <td data-label="Teléfono">
                                     @if($proveedor->telefono)
                                         <span class="dato-badge">
                                             <i class="fas fa-phone mr-1"></i>
@@ -174,7 +174,7 @@
                                     @endif
                                 </td>
 
-                                <td>
+                                <td data-label="Correo">
                                     @if($proveedor->correo)
                                         <span class="correo-cell">
                                             <i class="fas fa-envelope mr-1"></i>
@@ -185,14 +185,14 @@
                                     @endif
                                 </td>
 
-                                <td>
+                                <td data-label="Tipo de producto">
                                     <span class="tipo-badge">
                                         <i class="fas fa-box-open mr-1"></i>
                                         {{ $proveedor->tipo_producto ?: 'No especificado' }}
                                     </span>
                                 </td>
 
-                                <td class="text-center">
+                                <td data-label="Estado" class="text-center">
                                     @if($proveedor->estado == 'Activo')
                                         <span class="estado-badge estado-ok">
                                             <i class="fas fa-check mr-1"></i>
@@ -206,7 +206,7 @@
                                     @endif
                                 </td>
 
-                                <td>
+                                <td data-label="Registro">
                                     <strong>
                                         {{ $proveedor->fecha_registro ? \Carbon\Carbon::parse($proveedor->fecha_registro)->format('d/m/Y') : 'Sin fecha' }}
                                     </strong>
@@ -216,7 +216,7 @@
                                     </small>
                                 </td>
 
-                                <td>
+                                <td data-label="Baja">
                                     @if($proveedor->fecha_borrado)
                                         <strong>{{ \Carbon\Carbon::parse($proveedor->fecha_borrado)->format('d/m/Y') }}</strong>
                                         <br>
@@ -226,7 +226,7 @@
                                     @endif
                                 </td>
 
-                                <td class="text-center">
+                                <td data-label="Acciones" class="text-center">
                                     <div class="acciones-proveedor">
                                         <a href="{{ route('proveedores.show', $proveedor->id_proveedor) }}" class="btn btn-ver btn-sm" title="Ver proveedor">
                                             <i class="fas fa-eye"></i>
@@ -255,7 +255,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr>
+                            <tr class="pv-empty-row">
                                 <td colspan="9">
                                     <div class="empty-state text-center py-5">
                                         <i class="fas fa-truck"></i>
@@ -781,6 +781,7 @@
         }
     }
 </style>
+<link rel="stylesheet" href="{{ asset('css/meatpoint-proveedores-v56.css') }}?v=56">
 @endsection
 
 @section('js')

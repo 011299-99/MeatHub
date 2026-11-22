@@ -1,0 +1,1002 @@
+/* =====================================================================
+   MEATPOINT | PROVEEDORES PREMIUM V56
+   Carnicería 7 Hermanos · WESOFTWARE
+   Módulos: listado, registro, edición, detalle.
+   Los estilos están limitados a las pantallas de proveedores.
+   ===================================================================== */
+
+.proveedores-7h,
+.proveedor-form-7h,
+.proveedor-show-7h {
+    --pv-wine: #621428;
+    --pv-deep: #350d1c;
+    --pv-crimson: #ad2946;
+    --pv-gold: #dfb679;
+    --pv-cream: #fff9f4;
+    --pv-ink: #38252e;
+    --pv-muted: #887881;
+    --pv-line: #eaded9;
+    --pv-shadow: 0 14px 38px rgba(74, 21, 39, .08);
+    max-width: 1770px;
+    width: 100%;
+    margin: 0 auto;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+    color: var(--pv-ink);
+}
+
+.proveedores-7h *, .proveedor-form-7h *, .proveedor-show-7h * {box-sizing: border-box;}
+
+.content-wrapper:has(.proveedores-7h),
+.content-wrapper:has(.proveedor-form-7h),
+.content-wrapper:has(.proveedor-show-7h) {
+    background: radial-gradient(circle at 95% 5%, rgba(173,41,70,.065), transparent 35%),
+                radial-gradient(circle at 7% 90%, rgba(223,182,121,.09), transparent 40%),
+                #fbf7f3 !important;
+}
+
+/* ---------- ENCABEZADOS ---------- */
+.proveedores-7h .proveedores-hero,
+.proveedor-form-7h .form-hero,
+.proveedor-show-7h .show-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 0 !important;
+    border-radius: 24px !important;
+    color: #fff !important;
+    background: linear-gradient(112deg, #390c1b, #72172d 59%, #a92b47) !important;
+    box-shadow: 0 20px 44px rgba(84,18,40,.17) !important;
+    animation: pv-rise .65s both;
+}
+.proveedores-7h .proveedores-hero::before,
+.proveedor-form-7h .form-hero::before,
+.proveedor-show-7h .show-hero::before {
+    content: "";
+    position: absolute;
+    width: 350px;
+    height: 350px;
+    right: -115px;
+    top: -190px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.2);
+    box-shadow: 0 0 0 65px rgba(255,255,255,.035), 0 0 0 135px rgba(255,255,255,.02);
+    pointer-events: none;
+    animation: pv-float 9s ease-in-out infinite;
+}
+.proveedores-7h .proveedores-hero .card-body,
+.proveedor-form-7h .form-hero .card-body,
+.proveedor-show-7h .show-hero .card-body {
+    position: relative;
+    z-index: 1;
+    padding: 30px 33px !important;
+    background: transparent !important;
+}
+.proveedores-7h .proveedores-logo,
+.proveedor-form-7h .form-logo,
+.proveedor-show-7h .show-logo {
+    display: grid;
+    place-items: center;
+    flex: 0 0 75px;
+    width: 75px;
+    height: 75px;
+    padding: 10px;
+    border-radius: 19px;
+    background: #fff9ef !important;
+    box-shadow: 0 12px 32px rgba(0,0,0,.18);
+    transition: transform .28s;
+}
+.proveedores-7h .proveedores-logo img,
+.proveedor-form-7h .form-logo img,
+.proveedor-show-7h .show-logo img {width: 100%; height: 100%; object-fit: contain;}
+.proveedores-7h .proveedores-logo:hover,
+.proveedor-form-7h .form-logo:hover,
+.proveedor-show-7h .show-logo:hover {transform: rotate(-5deg) scale(1.045);}
+.proveedores-7h .proveedores-label,
+.proveedor-form-7h .form-label-hero,
+.proveedor-show-7h .show-label {
+    display: block;
+    margin-bottom: 8px;
+    color: #f4cc96 !important;
+    font-size: .72rem;
+    font-weight: 850;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+}
+.proveedores-7h .proveedores-title,
+.proveedor-form-7h .form-title,
+.proveedor-show-7h .show-title {
+    margin: 0 0 8px !important;
+    color: white !important;
+    font-size: clamp(1.65rem, 2.7vw, 2.3rem);
+    line-height: 1.22;
+    letter-spacing: -.035em;
+    font-weight: 900;
+    overflow-wrap: anywhere;
+}
+.proveedores-7h .proveedores-text,
+.proveedor-form-7h .form-text,
+.proveedor-show-7h .show-text {color: #efd9de !important; font-size: .9rem; line-height: 1.6;}
+.proveedores-7h .proveedores-actions,
+.proveedor-form-7h .form-actions,
+.proveedor-show-7h .show-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.proveedores-7h .btn-pdf,
+.proveedor-form-7h .btn-regresar,
+.proveedor-show-7h .btn-regresar {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 46px;
+    gap: 8px;
+    padding: 11px 17px;
+    border: 1px solid rgba(255,255,255,.27) !important;
+    border-radius: 11px;
+    background: rgba(255,255,255,.11) !important;
+    color: #fff !important;
+    font-size: .82rem;
+    font-weight: 850;
+    white-space: nowrap;
+    text-decoration: none !important;
+    transition: transform .2s, background .2s;
+}
+.proveedores-7h .btn-pdf:hover,
+.proveedor-form-7h .btn-regresar:hover,
+.proveedor-show-7h .btn-regresar:hover {background: rgba(255,255,255,.2) !important; transform: translateY(-2px);}
+.proveedores-7h .btn-nuevo-proveedor,
+.proveedor-show-7h .btn-editar-principal {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 46px;
+    gap: 8px;
+    padding: 11px 17px;
+    border: 1px solid #fff7eb !important;
+    border-radius: 11px;
+    background: #fff7eb !important;
+    color: #6e182f !important;
+    font-size: .82rem;
+    font-weight: 850;
+    text-decoration: none !important;
+    white-space: nowrap;
+    transition: transform .2s, box-shadow .2s;
+}
+.proveedores-7h .btn-nuevo-proveedor:hover,
+.proveedor-show-7h .btn-editar-principal:hover {transform: translateY(-3px); box-shadow: 0 12px 23px rgba(15,0,8,.18);}
+
+/* ---------- INDICADORES DEL LISTADO Y DETALLE ---------- */
+.proveedores-7h .metric-card,
+.proveedor-show-7h .metric-card {
+    display: flex;
+    position: relative;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 143px;
+    padding: 22px;
+    margin-bottom: 18px;
+    border: 0;
+    border-radius: 17px;
+    color: #fff;
+    overflow: hidden;
+    box-shadow: var(--pv-shadow);
+    animation: pv-rise .65s both;
+    transition: transform .25s, box-shadow .25s;
+}
+.proveedores-7h .metric-card:hover,
+.proveedor-show-7h .metric-card:hover {transform: translateY(-5px); box-shadow: 0 20px 42px rgba(74,21,39,.16);}
+.proveedores-7h .metric-red, .proveedor-show-7h .metric-red {background: linear-gradient(125deg, #64152a, #ac2a48) !important;}
+.proveedores-7h .metric-green, .proveedor-show-7h .metric-green {background: linear-gradient(125deg, #246244, #448d63) !important;}
+.proveedores-7h .metric-gold, .proveedor-show-7h .metric-gold {background: linear-gradient(125deg, #986334, #c99b56) !important;}
+.proveedores-7h .metric-dark, .proveedor-show-7h .metric-dark {background: linear-gradient(125deg, #30212b, #644451) !important;}
+.proveedores-7h .metric-card span, .proveedor-show-7h .metric-card span {display: block; color: rgba(255,255,255,.88); font-size: .73rem; font-weight: 850; letter-spacing: .04em;}
+.proveedores-7h .metric-card strong, .proveedor-show-7h .metric-card strong {display: block; margin: 9px 0 4px; color: #fff !important; font-size: clamp(1.5rem, 2.3vw, 2.1rem); line-height: 1.15; overflow-wrap: anywhere;}
+.proveedores-7h .metric-card small {display: block; color: rgba(255,255,255,.8); font-size: .75rem;}
+.proveedores-7h .metric-card > i, .proveedor-show-7h .metric-card > i {
+    display: grid;
+    place-items: center;
+    flex: 0 0 49px;
+    width: 49px;
+    height: 49px;
+    border: 1px solid rgba(255,255,255,.17);
+    border-radius: 14px;
+    background: rgba(255,255,255,.13);
+    color: white;
+    font-size: 1.24rem;
+}
+
+/* ---------- TARJETAS Y TÍTULOS ---------- */
+.proveedores-7h .card-proveedores,
+.proveedor-form-7h .card-form-7h,
+.proveedor-show-7h .proveedor-perfil-card,
+.proveedor-show-7h .proveedor-resumen-card,
+.proveedor-show-7h .card-show-7h {
+    border: 1px solid var(--pv-line) !important;
+    border-radius: 20px !important;
+    background: #fff !important;
+    overflow: hidden;
+    margin-bottom: 23px;
+    box-shadow: var(--pv-shadow) !important;
+    animation: pv-rise .7s both;
+}
+.proveedores-7h .card-proveedores > .card-header,
+.proveedor-form-7h .card-form-7h > .card-header,
+.proveedor-show-7h .card-show-7h > .card-header {
+    display: block !important;
+    padding: 21px 24px !important;
+    background: #fffaf6 !important;
+    border-bottom: 1px solid var(--pv-line) !important;
+}
+.proveedores-7h .card-proveedores .card-title,
+.proveedor-form-7h .card-form-7h .card-title,
+.proveedor-show-7h .card-show-7h .card-title {
+    display: block !important;
+    float: none !important;
+    margin: 0 0 6px !important;
+    font-size: 1.08rem;
+    line-height: 1.35;
+    font-weight: 900;
+    color: var(--pv-ink) !important;
+}
+.proveedores-7h .card-proveedores .card-header small,
+.proveedor-form-7h .card-form-7h .card-header small,
+.proveedor-show-7h .card-show-7h .card-header small {display: block; color: var(--pv-muted); font-size: .8rem;}
+
+/* ---------- TABLA DE PROVEEDORES (9 COLUMNAS) ---------- */
+.proveedores-7h .card-proveedores .table-responsive {width: 100%; max-width: 100%; overflow-x: auto;}
+.proveedores-7h .tabla-proveedores {width: 100% !important; min-width: 1280px; table-layout: fixed; border-collapse: collapse; margin: 0 !important;}
+.proveedores-7h .tabla-proveedores thead th {
+    padding: 16px 10px !important;
+    border: none !important;
+    background: #431426 !important;
+    color: #fff !important;
+    text-transform: uppercase;
+    font-size: .67rem;
+    font-weight: 850;
+    letter-spacing: .025em;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+.proveedores-7h .tabla-proveedores tbody td {padding: 16px 10px !important; vertical-align: middle; border-top: 1px solid #f0e6e1 !important; min-width: 0; color: #53434a; font-size: .78rem; overflow-wrap: anywhere;}
+.proveedores-7h .tabla-proveedores tbody tr:nth-child(even) {background: #fffaf6;}
+.proveedores-7h .tabla-proveedores tbody tr:not(.pv-empty-row):hover {background: #fff1eb;}
+.proveedores-7h .tabla-proveedores th:nth-child(1) {width: 15%;}
+.proveedores-7h .tabla-proveedores th:nth-child(2) {width: 13%;}
+.proveedores-7h .tabla-proveedores th:nth-child(3) {width: 10%;}
+.proveedores-7h .tabla-proveedores th:nth-child(4) {width: 17%;}
+.proveedores-7h .tabla-proveedores th:nth-child(5) {width: 12%;}
+.proveedores-7h .tabla-proveedores th:nth-child(6) {width: 8%;}
+.proveedores-7h .tabla-proveedores th:nth-child(7) {width: 9%;}
+.proveedores-7h .tabla-proveedores th:nth-child(8) {width: 7%;}
+.proveedores-7h .tabla-proveedores th:nth-child(9) {width: 9%;}
+.proveedores-7h .proveedor-info {display: flex; align-items: center; gap: 9px; min-width: 0;}
+.proveedores-7h .proveedor-info > div:last-child {min-width: 0; flex: 1;}
+.proveedores-7h .proveedor-info strong {display: block; font-weight: 850; font-size: .81rem; line-height: 1.4; overflow-wrap: anywhere;}
+.proveedores-7h .proveedor-info small {display: block; margin-top: 4px; color: #9d898e; font-size: .7rem;}
+.proveedores-7h .proveedor-icon {display: grid; place-items: center; flex: 0 0 39px; width: 39px; height: 39px; border-radius: 12px; background: #fae9eb; color: #a72d46;}
+.proveedores-7h .contacto-cell {display: flex; align-items: center; gap: 7px; min-width: 0;}
+.proveedores-7h .contacto-cell i {flex: 0 0 auto; color: #a42c47;}
+.proveedores-7h .contacto-cell span {min-width: 0; overflow-wrap: anywhere;}
+.proveedores-7h .dato-badge, .proveedores-7h .tipo-badge, .proveedores-7h .estado-badge {display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 7px 8px; border-radius: 9px; white-space: normal; font-size: .7rem; line-height: 1.35; font-weight: 800; overflow-wrap: anywhere;}
+.proveedores-7h .dato-badge {color: #805335; background: #f6eee5;}
+.proveedores-7h .tipo-badge {color: #982843; background: #f9e8ec;}
+.proveedores-7h .correo-cell {display: inline-block; max-width: 100%; overflow-wrap: anywhere; word-break: break-word; color: #633d4e; font-size: .75rem;}
+.proveedores-7h .correo-cell i {color: #af8b5d;}
+.proveedores-7h .sin-dato, .proveedores-7h .sin-baja {color: #9e9292; font-size: .75rem;}
+.proveedores-7h .estado-ok {background: #e7f6ed; color: #20784a;}
+.proveedores-7h .estado-inactivo {background: #f5e6ea; color: #9c2c47;}
+.proveedores-7h .tabla-proveedores td:nth-child(7) strong,
+.proveedores-7h .tabla-proveedores td:nth-child(8) strong {white-space: nowrap; font-size: .76rem;}
+.proveedores-7h .tabla-proveedores th:last-child,
+.proveedores-7h .tabla-proveedores td:last-child {text-align: center !important;}
+
+/* BOTONES DE VER / EDITAR / BAJA: NO SE PARTEN */
+.proveedores-7h .acciones-proveedor {
+    display: flex !important;
+    flex-flow: row nowrap !important;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 0 !important;
+    max-width: 100%;
+    white-space: nowrap;
+}
+.proveedores-7h .acciones-proveedor .btn {
+    display: inline-flex !important;
+    flex: 0 0 34px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 34px !important;
+    height: 36px !important;
+    min-width: 34px !important;
+    min-height: 36px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 9px !important;
+    color: white !important;
+    text-decoration: none !important;
+    transition: transform .22s, box-shadow .22s;
+}
+.proveedores-7h .acciones-proveedor .btn i {color: #fff !important; font-size: 12px; margin: 0 !important;}
+.proveedores-7h .acciones-proveedor .btn-ver {background: #532039 !important;}
+.proveedores-7h .acciones-proveedor .btn-editar {background: #b9853b !important;}
+.proveedores-7h .acciones-proveedor .btn-eliminar {background: #bd3050 !important;}
+.proveedores-7h .acciones-proveedor .btn-inactivo {background: #aaa0a4 !important;}
+.proveedores-7h .acciones-proveedor .btn:hover:not(:disabled) {transform: translateY(-3px); box-shadow: 0 9px 19px rgba(66,20,37,.19);}
+
+/* ---------- FORMULARIOS REGISTRAR / EDITAR ---------- */
+.proveedor-form-7h .card-form-7h label {color: #56404b !important; font-weight: 850; font-size: .82rem; margin-bottom: 9px;}
+.proveedor-form-7h .card-form-7h .form-control {
+    min-height: 47px;
+    border: 1px solid #e7d9d5 !important;
+    border-radius: 10px !important;
+    background: #fffdfb !important;
+    color: #392832;
+    font-size: .87rem;
+    box-shadow: none;
+    transition: border-color .2s, box-shadow .2s;
+}
+.proveedor-form-7h .card-form-7h textarea.form-control {min-height: 112px; resize: vertical; padding-top: 12px;}
+.proveedor-form-7h .card-form-7h .form-control:focus {border-color: #b64860 !important; box-shadow: 0 0 0 3px rgba(176,42,70,.10) !important;}
+.proveedor-form-7h .card-form-7h .form-control.is-invalid {border-color: #c43c50 !important;}
+.proveedor-form-7h .resumen-card {position: sticky; top: 90px;}
+.proveedor-form-7h .proveedor-avatar {
+    display: grid;
+    place-items: center;
+    min-height: 175px;
+    border-radius: 15px;
+    background: radial-gradient(circle at center, #8d2941, #3e0d20) !important;
+    margin-bottom: 18px;
+    overflow: hidden;
+}
+.proveedor-form-7h .proveedor-avatar img {width: 105px; height: 105px; padding: 11px; object-fit: contain; border-radius: 50%; background: #fffaf1; box-shadow: 0 10px 30px rgba(0,0,0,.17); transition: transform .3s;}
+.proveedor-form-7h .proveedor-avatar:hover img {transform: rotate(-5deg) scale(1.05);}
+.proveedor-form-7h .form-summary {padding: 9px 17px; border: 1px solid var(--pv-line); border-radius: 13px; background: #fff9f4 !important;}
+.proveedor-form-7h .form-summary div {display: flex; align-items: start; justify-content: space-between; gap: 12px; padding: 13px 0; border-bottom: 1px solid #eee3df;}
+.proveedor-form-7h .form-summary div:last-child {border-bottom: 0;}
+.proveedor-form-7h .form-summary span {color: #94818a; font-size: .77rem; font-weight: 800;}
+.proveedor-form-7h .form-summary strong {min-width: 0; max-width: 64%; text-align: right; color: #8f2843; font-size: .82rem; font-weight: 900; overflow-wrap: anywhere;}
+.proveedor-form-7h .btn-guardar {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 48px; border-radius: 11px; border: 0 !important;
+    background: linear-gradient(115deg, #6c1530, #af2a48) !important;
+    color: white !important; font-size: .85rem; font-weight: 850;
+    box-shadow: 0 10px 25px rgba(99,20,42,.17);
+    transition: transform .22s, box-shadow .22s;
+}
+.proveedor-form-7h .btn-guardar:hover {transform: translateY(-2px); box-shadow: 0 15px 28px rgba(99,20,42,.25);}
+.proveedor-form-7h .btn-cancelar {display: inline-flex; align-items: center; justify-content: center; min-height: 45px; border: 1px solid #e8d9d4 !important; border-radius: 10px; background: #fffaf5 !important; color: #734357 !important; font-weight: 800;}
+
+/* ---------- DETALLE DEL PROVEEDOR ---------- */
+.proveedor-show-7h .perfil-box {padding: 27px 19px; background: linear-gradient(135deg, #421025, #86213b) !important; color: white !important; text-align: center;}
+.proveedor-show-7h .perfil-avatar {display: grid; place-items: center; width: 105px; height: 105px; padding: 11px; border-radius: 50%; background: #fff8ec; margin: 0 auto 18px; box-shadow: 0 13px 28px rgba(0,0,0,.15);}
+.proveedor-show-7h .perfil-avatar img {max-width: 100%; max-height: 100%; object-fit: contain;}
+.proveedor-show-7h .perfil-box > span {display: block; color: #f3c78f; text-transform: uppercase; font-weight: 850; font-size: .72rem; letter-spacing: .09em;}
+.proveedor-show-7h .perfil-box > strong {display: block; color: white; font-size: 1.25rem; font-weight: 900; line-height: 1.45; margin: 9px 0; overflow-wrap: anywhere;}
+.proveedor-show-7h .estado-pill {display: inline-flex; align-items: center; justify-content: center; padding: 8px 13px; border-radius: 999px; font-size: .78rem; font-weight: 850;}
+.proveedor-show-7h .estado-pill.estado-ok {background: #e4f7e9 !important; color: #1b7345 !important;}
+.proveedor-show-7h .estado-pill.estado-inactivo {background: #fff1ef !important; color: #9f2d49 !important;}
+.proveedor-show-7h .proveedor-nombre-box {padding: 19px 23px; background: #fff8f1 !important; color: #502d3b;}
+.proveedor-show-7h .proveedor-nombre-box span {display: block; font-weight: 850; font-size: .7rem; letter-spacing: .075em; color: #9b7e82; text-transform: uppercase;}
+.proveedor-show-7h .proveedor-nombre-box strong {display: block; font-weight: 900; margin-top: 8px; color: #562a3b; overflow-wrap: anywhere;}
+.proveedor-show-7h .proveedor-resumen-card .card-body {padding: 12px 23px;}
+.proveedor-show-7h .resumen-item {display: flex; gap: 12px; padding: 15px 0; border-bottom: 1px solid var(--pv-line);}
+.proveedor-show-7h .resumen-item:last-child {border-bottom: 0;}
+.proveedor-show-7h .resumen-item > i {display: grid; place-items: center; width: 39px; height: 39px; flex: 0 0 39px; border-radius: 11px; background: #f8e9ec; color: #a72e48;}
+.proveedor-show-7h .resumen-item > div {min-width: 0;}
+.proveedor-show-7h .resumen-item span {display: block; font-size: .73rem; color: #97848d; font-weight: 800;}
+.proveedor-show-7h .resumen-item strong {display: block; margin-top: 4px; font-size: .86rem; color: #49333e; overflow-wrap: anywhere;}
+.proveedor-show-7h .resumen-item small {display: block; margin-top: 4px; color: #97848d; font-size: .73rem;}
+.proveedor-show-7h .estado-ok-text {color: #1c7c48 !important;}
+.proveedor-show-7h .estado-inactivo-text {color: #a52d48 !important;}
+.proveedor-show-7h .info-grid {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px;}
+.proveedor-show-7h .info-box {min-width: 0; padding: 17px; border: 1px solid #efe3dd; border-radius: 13px; background: #fffaf6;}
+.proveedor-show-7h .info-box-wide {grid-column: 1 / -1;}
+.proveedor-show-7h .info-box span, .proveedor-show-7h .direccion-box span {display: block; margin-bottom: 8px; font-size: .7rem; color: #9b858d; font-weight: 850; letter-spacing: .055em; text-transform: uppercase;}
+.proveedor-show-7h .info-box strong {color: #49323e; font-weight: 850; font-size: .86rem; line-height: 1.5; overflow-wrap: anywhere;}
+.proveedor-show-7h .info-box strong i {color: #b27d5b;}
+.proveedor-show-7h .direccion-box {padding: 19px; border: 1px solid #ede1dd; border-radius: 14px; background: #fffaf6;}
+.proveedor-show-7h .direccion-box p {margin: 0; color: #594750; line-height: 1.7; overflow-wrap: anywhere;}
+.proveedor-show-7h .timeline-mini {padding: 0;}
+.proveedor-show-7h .timeline-item-mini {display: flex; align-items: center; gap: 13px; padding: 14px 0; border-bottom: 1px solid var(--pv-line);}
+.proveedor-show-7h .timeline-item-mini:last-child {border-bottom: 0;}
+.proveedor-show-7h .timeline-item-mini > div:last-child {min-width: 0;}
+.proveedor-show-7h .timeline-icon {display: grid; place-items: center; flex: 0 0 37px; width: 37px; height: 37px; border-radius: 11px; color: white;}
+.proveedor-show-7h .bg-registro {background: #ac2c47 !important;}
+.proveedor-show-7h .bg-baja {background: #62404c !important;}
+.proveedor-show-7h .timeline-item-mini span {display: block; color: #9a858c; text-transform: uppercase; font-size: .7rem; font-weight: 850;}
+.proveedor-show-7h .timeline-item-mini strong {display: block; margin-top: 5px; color: #44313b; font-size: .84rem; overflow-wrap: anywhere;}
+
+/* ---------- MODAL DE BAJA: NO SE MODIFICA SU POST/DELETE ---------- */
+#modalEliminarProveedor .modal-7h {border: 0 !important; border-radius: 19px !important; overflow: hidden; box-shadow: 0 25px 65px rgba(35,10,20,.23);}
+#modalEliminarProveedor .modal-header {background: linear-gradient(115deg, #451025, #8a1e3a) !important; padding: 20px 23px; border: 0; color: white;}
+#modalEliminarProveedor .modal-title {color: white; font-size: 1.03rem; font-weight: 850;}
+#modalEliminarProveedor .modal-body {padding: 23px;}
+#modalEliminarProveedor .proveedor-modal-nombre {padding: 14px; border-radius: 11px; background: #fff0eb; color: #9d2442; font-weight: 900; overflow-wrap: anywhere;}
+#modalEliminarProveedor .modal-footer {background: #fffaf6; border-top: 1px solid #eee0d9;}
+#modalEliminarProveedor .btn-cancelar {border: 1px solid #e7d7d1; background: white; color: #673f4b; border-radius: 10px; font-weight: 800;}
+#modalEliminarProveedor .btn-confirmar-baja {background: #b52d4b !important; border-color: #b52d4b !important; color: white !important; border-radius: 10px; font-weight: 850;}
+#modalEliminarProveedor .btn-confirmar-baja:hover {background: #8e203a !important;}
+
+/* ---------- LISTADO VACÍO ---------- */
+.proveedores-7h .empty-state {padding: 42px 18px;}
+.proveedores-7h .empty-state > i {font-size: 2.2rem; color: #a42b46;}
+.proveedores-7h .empty-state h5 {font-weight: 900; color: #38252e;}
+
+/* ---------- RESPONSIVE: TARJETAS EN PANTALLAS MENORES ---------- */
+@media (max-width: 1450px) {
+    .proveedores-7h .tabla-proveedores {display: block; min-width: 0; width: 100%; table-layout: auto;}
+    .proveedores-7h .tabla-proveedores thead {display: none;}
+    .proveedores-7h .tabla-proveedores tbody {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 17px;}
+    .proveedores-7h .tabla-proveedores tbody tr.pv-supplier-row {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; border-radius: 16px; border: 1px solid var(--pv-line); background: white !important; padding: 12px; box-shadow: 0 6px 20px rgba(70,25,39,.055);}
+    .proveedores-7h .tabla-proveedores tbody tr.pv-supplier-row:hover {box-shadow: 0 12px 28px rgba(70,25,39,.1);}
+    .proveedores-7h .tabla-proveedores tbody tr.pv-supplier-row td {display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; width: 100%; padding: 12px !important; border: 0 !important; border-bottom: 1px solid #f0e5e1 !important; text-align: left !important;}
+    .proveedores-7h .tabla-proveedores tbody tr.pv-supplier-row td::before {content: attr(data-label); color: #9c858c; font-size: .66rem; font-weight: 850; letter-spacing: .075em; text-transform: uppercase;}
+    .proveedores-7h .tabla-proveedores tbody tr.pv-supplier-row td:first-child {grid-column: 1 / -1;}
+    .proveedores-7h .tabla-proveedores tbody tr.pv-supplier-row td:last-child {grid-column: 1 / -1; border-bottom: 0 !important;}
+    .proveedores-7h .tabla-proveedores tbody tr.pv-supplier-row td:last-child .acciones-proveedor {justify-content: flex-start !important;}
+    .proveedores-7h .tabla-proveedores tbody tr.pv-empty-row {display: block; grid-column: 1 / -1;}
+    .proveedores-7h .tabla-proveedores tbody tr.pv-empty-row td {display: block; width: 100%;}
+    .proveedores-7h .tabla-proveedores tbody tr.pv-empty-row td::before {display: none;}
+    .proveedores-7h .tabla-proveedores .correo-cell {overflow-wrap: anywhere;}
+}
+@media (max-width: 991px) {
+    .proveedores-7h .proveedores-actions,
+    .proveedor-form-7h .form-actions,
+    .proveedor-show-7h .show-actions {justify-content: flex-start; margin-top: 15px;}
+    .proveedor-form-7h .resumen-card {position: static;}
+}
+@media (max-width: 780px) {
+    .proveedores-7h .tabla-proveedores tbody {grid-template-columns: 1fr;}
+    .proveedor-show-7h .info-grid {grid-template-columns: 1fr;}
+    .proveedor-show-7h .info-box-wide {grid-column: auto;}
+}
+@media (max-width: 580px) {
+    .proveedores-7h, .proveedor-form-7h, .proveedor-show-7h {padding-left: 8px !important; padding-right: 8px !important;}
+    .proveedores-7h .proveedores-hero .card-body,
+    .proveedor-form-7h .form-hero .card-body,
+    .proveedor-show-7h .show-hero .card-body {padding: 22px !important;}
+    .proveedores-7h .proveedores-logo,
+    .proveedor-form-7h .form-logo,
+    .proveedor-show-7h .show-logo {width: 60px; height: 60px; flex-basis: 60px;}
+    .proveedores-7h .proveedores-hero .col-lg-8,
+    .proveedor-form-7h .form-hero .col-lg-8,
+    .proveedor-show-7h .show-hero .col-lg-8 {align-items: flex-start !important;}
+    .proveedores-7h .proveedores-actions .btn,
+    .proveedor-form-7h .form-actions .btn,
+    .proveedor-show-7h .show-actions .btn {flex: 1 1 auto;}
+    .proveedores-7h .tabla-proveedores tbody tr.pv-supplier-row {grid-template-columns: 1fr;}
+    .proveedores-7h .tabla-proveedores tbody tr.pv-supplier-row td:first-child,
+    .proveedores-7h .tabla-proveedores tbody tr.pv-supplier-row td:last-child {grid-column: auto;}
+    .proveedor-form-7h .form-summary strong {max-width: 58%;}
+}
+
+@keyframes pv-rise {from {opacity: 0; transform: translateY(17px);} to {opacity: 1; transform: translateY(0);}}
+@keyframes pv-float {0%,100% {transform: translateY(0);} 50% {transform: translateY(12px);}}
+@media (prefers-reduced-motion: reduce) {
+    .proveedores-7h *, .proveedores-7h *::before, .proveedores-7h *::after,
+    .proveedor-form-7h *, .proveedor-form-7h *::before, .proveedor-form-7h *::after,
+    .proveedor-show-7h *, .proveedor-show-7h *::before, .proveedor-show-7h *::after {animation: none !important; transition: none !important;}
+}
+
+
+/* =====================================================
+   MEATPOINT V57
+   CORRECCIÓN DEFINITIVA DE TABLA DE PROVEEDORES
+   Carnicería 7 Hermanos
+===================================================== */
+
+/* ------------------------------------------
+   1. EVITAR QUE LOS TEXTOS SE SALGAN
+------------------------------------------ */
+
+.proveedores-7h .tabla-proveedores tbody td {
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+    vertical-align: middle !important;
+}
+
+/* NOMBRE DEL PROVEEDOR */
+
+.proveedores-7h .proveedor-info {
+    display: flex !important;
+    align-items: center !important;
+    gap: 9px !important;
+
+    min-width: 0 !important;
+    max-width: 100% !important;
+}
+
+.proveedores-7h .proveedor-info > div:last-child {
+    min-width: 0 !important;
+    flex: 1 1 auto;
+}
+
+.proveedores-7h .proveedor-info strong {
+    display: block;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    line-height: 1.4;
+}
+
+/* CONTACTO */
+
+.proveedores-7h .contacto-cell {
+    display: flex !important;
+    align-items: center !important;
+    gap: 7px !important;
+    min-width: 0 !important;
+}
+
+.proveedores-7h .contacto-cell span {
+    min-width: 0 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+}
+
+/* CORREO ELECTRÓNICO */
+
+.proveedores-7h .correo-cell {
+    display: inline-block !important;
+
+    width: 100%;
+    max-width: 100% !important;
+
+    color: #663c4e;
+
+    font-size: 11px !important;
+    font-weight: 750;
+
+    line-height: 1.5;
+
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+}
+
+/* ------------------------------------------
+   2. TABLA COMPLETA EN COMPUTADORA
+------------------------------------------ */
+
+@media (min-width: 1451px) {
+
+    /* CONTENEDOR */
+
+    .proveedores-7h .card-proveedores {
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow: hidden !important;
+    }
+
+    .proveedores-7h
+    .card-proveedores
+    .table-responsive {
+        display: block !important;
+
+        width: 100% !important;
+        max-width: 100% !important;
+
+        overflow-x: hidden !important;
+        overflow-y: visible !important;
+    }
+
+    /* TABLA */
+
+    .proveedores-7h .tabla-proveedores {
+        display: table !important;
+
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+
+        table-layout: fixed !important;
+        border-collapse: collapse !important;
+
+        margin: 0 !important;
+    }
+
+    /* ---------------------------------------
+       3. ANCHOS DE LAS NUEVE COLUMNAS
+    --------------------------------------- */
+
+    /* PROVEEDOR */
+
+    .proveedores-7h
+    .tabla-proveedores
+    thead th:nth-child(1) {
+        width: 16% !important;
+    }
+
+    /* CONTACTO */
+
+    .proveedores-7h
+    .tabla-proveedores
+    thead th:nth-child(2) {
+        width: 11% !important;
+    }
+
+    /* TELÉFONO */
+
+    .proveedores-7h
+    .tabla-proveedores
+    thead th:nth-child(3) {
+        width: 10% !important;
+    }
+
+    /* CORREO */
+
+    .proveedores-7h
+    .tabla-proveedores
+    thead th:nth-child(4) {
+        width: 17% !important;
+    }
+
+    /* TIPO DE PRODUCTO */
+
+    .proveedores-7h
+    .tabla-proveedores
+    thead th:nth-child(5) {
+        width: 11% !important;
+    }
+
+    /* ESTADO */
+
+    .proveedores-7h
+    .tabla-proveedores
+    thead th:nth-child(6) {
+        width: 8% !important;
+    }
+
+    /* REGISTRO */
+
+    .proveedores-7h
+    .tabla-proveedores
+    thead th:nth-child(7) {
+        width: 9% !important;
+    }
+
+    /* BAJA */
+
+    .proveedores-7h
+    .tabla-proveedores
+    thead th:nth-child(8) {
+        width: 7% !important;
+    }
+
+    /* ACCIONES */
+
+    .proveedores-7h
+    .tabla-proveedores
+    thead th:nth-child(9) {
+        width: 11% !important;
+    }
+
+    /* ---------------------------------------
+       4. ENCABEZADOS
+    --------------------------------------- */
+
+    .proveedores-7h .tabla-proveedores thead th {
+        padding: 15px 8px !important;
+
+        background: #431426 !important;
+        color: white !important;
+
+        font-size: 10px !important;
+        font-weight: 850 !important;
+
+        letter-spacing: .025em;
+
+        text-transform: uppercase;
+
+        white-space: normal !important;
+        overflow-wrap: normal !important;
+        word-break: normal !important;
+
+        vertical-align: middle !important;
+    }
+
+    /* ---------------------------------------
+       5. CELDAS
+    --------------------------------------- */
+
+    .proveedores-7h .tabla-proveedores tbody td {
+        padding: 16px 8px !important;
+
+        min-width: 0 !important;
+
+        font-size: 11px !important;
+        line-height: 1.5;
+
+        color: #53434a;
+
+        border-top:
+            1px solid #f0e6e1 !important;
+
+        vertical-align: middle !important;
+
+        white-space: normal !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    /* PRIMERA Y ÚLTIMA COLUMNA */
+
+    .proveedores-7h
+    .tabla-proveedores
+    thead th:first-child,
+
+    .proveedores-7h
+    .tabla-proveedores
+    tbody td:first-child {
+        padding-left: 15px !important;
+    }
+
+    .proveedores-7h
+    .tabla-proveedores
+    thead th:last-child,
+
+    .proveedores-7h
+    .tabla-proveedores
+    tbody td:last-child {
+        padding-right: 12px !important;
+        text-align: center !important;
+    }
+
+    /* ---------------------------------------
+       6. TELÉFONO Y ETIQUETAS
+    --------------------------------------- */
+
+    .proveedores-7h .dato-badge {
+        display: inline-flex !important;
+
+        align-items: center !important;
+        gap: 5px !important;
+
+        max-width: 100% !important;
+
+        padding: 7px 6px !important;
+
+        font-size: 10px !important;
+        white-space: nowrap !important;
+
+        border-radius: 9px;
+    }
+
+    .proveedores-7h .tipo-badge {
+        display: inline-flex !important;
+
+        align-items: center !important;
+        justify-content: flex-start !important;
+
+        gap: 5px;
+
+        max-width: 100% !important;
+
+        padding: 8px 7px !important;
+
+        font-size: 10px !important;
+        line-height: 1.4;
+
+        white-space: normal !important;
+        overflow-wrap: anywhere !important;
+
+        border-radius: 9px;
+    }
+
+    .proveedores-7h .estado-badge {
+        display: inline-flex !important;
+
+        align-items: center;
+        justify-content: center;
+
+        gap: 4px;
+
+        max-width: 100%;
+
+        padding: 8px 6px !important;
+
+        font-size: 10px !important;
+        line-height: 1.3;
+
+        white-space: normal !important;
+
+        border-radius: 9px;
+    }
+
+    /* ---------------------------------------
+       7. FECHAS
+    --------------------------------------- */
+
+    .proveedores-7h
+    .tabla-proveedores
+    tbody td:nth-child(7),
+
+    .proveedores-7h
+    .tabla-proveedores
+    tbody td:nth-child(8) {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .proveedores-7h
+    .tabla-proveedores
+    tbody td:nth-child(7) strong,
+
+    .proveedores-7h
+    .tabla-proveedores
+    tbody td:nth-child(8) strong {
+        display: inline-block;
+
+        font-size: 11px !important;
+        font-weight: 800;
+
+        white-space: nowrap !important;
+    }
+
+    .proveedores-7h
+    .tabla-proveedores
+    tbody td:nth-child(7) small,
+
+    .proveedores-7h
+    .tabla-proveedores
+    tbody td:nth-child(8) small {
+        font-size: 10px !important;
+    }
+
+    /* ---------------------------------------
+       8. BOTONES DE ACCIONES
+    --------------------------------------- */
+
+    .proveedores-7h .acciones-proveedor {
+        display: flex !important;
+
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+
+        align-items: center !important;
+        justify-content: center !important;
+
+        gap: 5px !important;
+
+        width: 100% !important;
+        min-width: 0 !important;
+
+        margin: 0 !important;
+        padding: 0 !important;
+
+        white-space: nowrap !important;
+    }
+
+    .proveedores-7h .acciones-proveedor .btn {
+        display: inline-flex !important;
+
+        align-items: center !important;
+        justify-content: center !important;
+
+        flex: 0 0 35px !important;
+
+        width: 35px !important;
+        height: 35px !important;
+
+        min-width: 35px !important;
+        max-width: 35px !important;
+
+        padding: 0 !important;
+        margin: 0 !important;
+
+        border: 0 !important;
+        border-radius: 10px !important;
+
+        color: white !important;
+
+        transition:
+            transform .2s ease,
+            box-shadow .2s ease;
+    }
+
+    .proveedores-7h .acciones-proveedor .btn i {
+        margin: 0 !important;
+        font-size: 12px !important;
+        color: white !important;
+    }
+
+    /* VER */
+
+    .proveedores-7h .acciones-proveedor .btn-ver {
+        background: #512038 !important;
+    }
+
+    /* EDITAR */
+
+    .proveedores-7h .acciones-proveedor .btn-editar {
+        background: #ba873d !important;
+    }
+
+    /* DAR DE BAJA */
+
+    .proveedores-7h .acciones-proveedor .btn-eliminar {
+        background: #bc304d !important;
+    }
+
+    /* PROVEEDOR INACTIVO */
+
+    .proveedores-7h .acciones-proveedor .btn-inactivo {
+        background: #aca3a7 !important;
+    }
+
+    /* ANIMACIÓN */
+
+    .proveedores-7h
+    .acciones-proveedor
+    .btn:hover:not(:disabled) {
+        transform: translateY(-3px);
+
+        box-shadow:
+            0 9px 17px rgba(61,19,36,.2);
+    }
+}
+
+/* ------------------------------------------
+   9. TARJETAS EN PANTALLAS MÁS PEQUEÑAS
+------------------------------------------ */
+
+@media (max-width: 1450px) {
+
+    .proveedores-7h .card-proveedores .table-responsive {
+        overflow-x: hidden !important;
+    }
+
+    .proveedores-7h
+    .tabla-proveedores
+    tbody tr.pv-supplier-row td {
+        white-space: normal !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    .proveedores-7h .acciones-proveedor {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+
+        justify-content: flex-start !important;
+
+        gap: 8px !important;
+    }
+
+    .proveedores-7h .acciones-proveedor .btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+
+        flex: 0 0 40px !important;
+
+        width: 40px !important;
+        height: 40px !important;
+
+        padding: 0 !important;
+        margin: 0 !important;
+
+        border-radius: 10px !important;
+    }
+}
+
+/* ------------------------------------------
+   10. ACCESIBILIDAD
+------------------------------------------ */
+
+.proveedores-7h .acciones-proveedor .btn:focus-visible {
+    outline: 3px solid #e2b77d;
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .proveedores-7h .acciones-proveedor .btn {
+        animation: none !important;
+        transition: none !important;
+    }
+}

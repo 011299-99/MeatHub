@@ -138,7 +138,7 @@
                             <th class="text-center">Stock</th>
                             <th class="text-center">Mínimo</th>
                             <th class="text-center">Estado</th>
-                            <th width="210" class="text-center">Acciones</th>
+                            <th class="text-center">Acciones</th>
                         </tr>
                     </thead>
 
@@ -814,6 +814,7 @@
         }
     }
 </style>
+<link rel="stylesheet" href="{{ asset('css/meatpoint-inventario-v53.css') }}?v=53">
 @endsection
 
 @section('js')

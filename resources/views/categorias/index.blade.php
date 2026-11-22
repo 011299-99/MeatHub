@@ -134,7 +134,7 @@
                             <th class="text-center">Estado</th>
                             <th>Creación</th>
                             <th>Baja</th>
-                            <th width="210" class="text-center">Acciones</th>
+                            <th class="text-center">Acciones</th>
                         </tr>
                     </thead>
 
@@ -789,6 +789,7 @@
         }
     }
 </style>
+<link rel="stylesheet" href="{{ asset('css/meatpoint-categorias-v55.css') }}?v=55">
 @endsection
 
 @section('js')

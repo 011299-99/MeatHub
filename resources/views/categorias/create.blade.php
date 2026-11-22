@@ -573,6 +573,7 @@
         }
     }
 </style>
+<link rel="stylesheet" href="{{ asset('css/meatpoint-categorias-v55.css') }}?v=55">
 @endsection
 
 @section('js')

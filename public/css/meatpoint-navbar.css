@@ -1,0 +1,246 @@
+/* MEATPOINT — NAVBAR PREMIUM V50
+   Solo la barra superior real de AdminLTE (layout_topnav=true).
+   No afecta el tablero, formularios, tablas ni vistas internas. */
+:root {
+    --mpn-vino: #5e1025;
+    --mpn-vino-oscuro: #360b18;
+    --mpn-rojo: #a92741;
+    --mpn-dorado: #e3b77d;
+    --mpn-crema: #fff8ef;
+    --mpn-blanco: #fffdf9;
+}
+
+body.layout-top-nav .wrapper > .main-header.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 1040;
+    min-height: 78px;
+    padding: 10px clamp(14px, 2.2vw, 36px) !important;
+    background: linear-gradient(107deg, #3d0b1a 0%, #67152d 48%, #4d1024 100%) !important;
+    border: 0 !important;
+    border-bottom: 2px solid rgba(227, 183, 125, .82) !important;
+    box-shadow: 0 12px 35px rgba(45, 6, 19, .17) !important;
+    transition: box-shadow .25s ease, background .25s ease;
+}
+
+body.layout-top-nav .wrapper > .main-header.navbar.mp-navbar-scrolled {
+    box-shadow: 0 17px 40px rgba(45, 6, 19, .26) !important;
+}
+
+/* Impedir que reglas antiguas oculten accidentalmente la barra */
+body.layout-top-nav .wrapper > .main-header.navbar {
+    display: flex !important;
+}
+
+body.layout-top-nav .main-header .container,
+body.layout-top-nav .main-header .container-fluid {
+    width: 100%;
+    max-width: 1780px;
+    margin: 0 auto;
+    gap: clamp(10px, 1.5vw, 24px);
+}
+
+/* Logo original de AdminLTE sin rectángulo rojo */
+body.layout-top-nav .main-header .navbar-brand,
+body.layout-top-nav .main-header .brand-link {
+    display: inline-flex !important;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 10px;
+    min-height: 54px;
+    padding: 5px 15px 5px 7px !important;
+    margin-right: clamp(8px, 1.2vw, 24px) !important;
+    background: rgba(255,255,255,.085) !important;
+    border: 1px solid rgba(255,255,255,.17) !important;
+    border-radius: 16px !important;
+    color: #fff !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+    text-decoration: none !important;
+    transition: background .22s ease, transform .22s ease, border-color .22s ease;
+}
+body.layout-top-nav .main-header .navbar-brand:hover,
+body.layout-top-nav .main-header .brand-link:hover {
+    background: rgba(255,255,255,.15) !important;
+    border-color: rgba(227,183,125,.5) !important;
+    transform: translateY(-2px);
+}
+body.layout-top-nav .main-header .brand-image,
+body.layout-top-nav .main-header .navbar-brand img {
+    width: 42px !important;
+    height: 42px !important;
+    max-height: 42px !important;
+    margin: 0 !important;
+    padding: 4px;
+    border-radius: 12px !important;
+    background: #fff9f0;
+    object-fit: contain;
+    box-shadow: 0 5px 12px rgba(0,0,0,.15);
+}
+body.layout-top-nav .main-header .brand-text,
+body.layout-top-nav .main-header .navbar-brand {
+    color: #fff7f1 !important;
+    font-family: 'Manrope', 'DM Sans', sans-serif;
+    font-weight: 800 !important;
+    letter-spacing: -.025em;
+}
+body.layout-top-nav .main-header .brand-text {
+    font-size: clamp(.94rem, 1.15vw, 1.12rem);
+    white-space: nowrap;
+}
+
+/* Enlaces principales */
+body.layout-top-nav .main-header .navbar-nav {
+    align-items: center;
+    gap: 3px;
+}
+body.layout-top-nav .main-header .navbar-nav > .nav-item > .nav-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 43px;
+    margin: 2px;
+    padding: 10px clamp(9px, .76vw, 15px) !important;
+    border-radius: 12px;
+    color: rgba(255,247,242,.79) !important;
+    background: transparent !important;
+    font-family: 'DM Sans', sans-serif;
+    font-size: clamp(.77rem, .78vw, .9rem);
+    font-weight: 700;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: color .22s ease, background .22s ease, transform .22s ease;
+}
+body.layout-top-nav .main-header .navbar-nav > .nav-item > .nav-link .fas,
+body.layout-top-nav .main-header .navbar-nav > .nav-item > .nav-link .far {
+    font-size: .95em;
+    color: #eac397;
+    transition: transform .22s ease;
+}
+body.layout-top-nav .main-header .navbar-nav > .nav-item > .nav-link:hover,
+body.layout-top-nav .main-header .navbar-nav > .nav-item > .nav-link:focus-visible {
+    color: #fff !important;
+    background: rgba(255,255,255,.11) !important;
+    transform: translateY(-2px);
+}
+body.layout-top-nav .main-header .navbar-nav > .nav-item > .nav-link:hover i {
+    transform: translateY(-1px);
+}
+body.layout-top-nav .main-header .navbar-nav > .nav-item > .nav-link.mp-nav-active,
+body.layout-top-nav .main-header .navbar-nav > .nav-item > .nav-link.active {
+    color: #4a1224 !important;
+    background: linear-gradient(120deg, #ffe9c7, #e6b67d) !important;
+    box-shadow: 0 5px 16px rgba(0,0,0,.16);
+}
+body.layout-top-nav .main-header .navbar-nav > .nav-item > .nav-link.mp-nav-active i,
+body.layout-top-nav .main-header .navbar-nav > .nav-item > .nav-link.active i {
+    color: #6e2035 !important;
+}
+
+/* Usuario: mantener desplegable/logout original de AdminLTE */
+body.layout-top-nav .main-header .navbar-nav.ml-auto,
+body.layout-top-nav .main-header .navbar-nav.ms-auto {
+    margin-left: auto !important;
+}
+body.layout-top-nav .main-header .user-menu > .nav-link {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 10px;
+    max-width: 270px;
+    padding: 7px 12px !important;
+    border: 1px solid rgba(255,255,255,.2) !important;
+    border-radius: 14px !important;
+    background: rgba(255,255,255,.085) !important;
+    color: white !important;
+}
+body.layout-top-nav .main-header .user-menu > .nav-link:hover {
+    background: rgba(255,255,255,.16) !important;
+}
+body.layout-top-nav .main-header .user-menu .mp-user-avatar {
+    display: inline-grid;
+    flex: 0 0 33px;
+    width: 33px;
+    height: 33px;
+    place-items: center;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #f6d9ac, #d19c62);
+    color: #5b182b;
+    font-size: .85rem;
+}
+body.layout-top-nav .main-header .user-menu .nav-link > span:not(.mp-user-avatar) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+body.layout-top-nav .main-header .dropdown-menu {
+    border: 1px solid #f0e2df;
+    border-radius: 14px;
+    box-shadow: 0 20px 45px rgba(45, 6, 19, .18);
+    overflow: hidden;
+}
+body.layout-top-nav .main-header .dropdown-item:hover {
+    background: #fff1e9;
+    color: #7e1d36;
+}
+
+/* Menú colapsado / móvil */
+body.layout-top-nav .main-header .navbar-toggler {
+    border: 1px solid rgba(255,255,255,.22) !important;
+    border-radius: 11px;
+    background: rgba(255,255,255,.09) !important;
+    color: #fff !important;
+    padding: 8px 12px;
+}
+body.layout-top-nav .main-header .navbar-toggler .navbar-toggler-icon {
+    filter: brightness(0) invert(1);
+}
+body.layout-top-nav .main-header a:focus-visible,
+body.layout-top-nav .main-header button:focus-visible {
+    outline: 3px solid #f6d39d;
+    outline-offset: 2px;
+}
+
+@media (max-width: 1450px) {
+    body.layout-top-nav .main-header .navbar-nav > .nav-item > .nav-link {
+        font-size: .8rem;
+        padding-inline: 9px !important;
+    }
+}
+@media (max-width: 1199px) {
+    body.layout-top-nav .main-header .navbar-nav > .nav-item > .nav-link {
+        font-size: .76rem;
+        padding-inline: 7px !important;
+    }
+    body.layout-top-nav .main-header .brand-text {
+        font-size: .94rem;
+    }
+}
+@media (max-width: 991.98px) {
+    body.layout-top-nav .main-header .navbar-collapse {
+        max-height: calc(100vh - 86px);
+        overflow-y: auto;
+        padding: 10px 0 15px;
+    }
+    body.layout-top-nav .main-header .navbar-nav {
+        align-items: stretch;
+        gap: 5px;
+    }
+    body.layout-top-nav .main-header .navbar-nav > .nav-item > .nav-link {
+        justify-content: flex-start;
+        padding: 12px 14px !important;
+        font-size: .92rem;
+        width: 100%;
+    }
+    body.layout-top-nav .main-header .user-menu > .nav-link {
+        max-width: none;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    body.layout-top-nav .main-header *,
+    body.layout-top-nav .main-header *::before,
+    body.layout-top-nav .main-header *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}
